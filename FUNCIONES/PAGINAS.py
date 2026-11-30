@@ -1785,6 +1785,10 @@ def referencias_nutrientes():
             df_modificado.to_sql(tabla_rmn, conn_psql,if_exists='delete_rows',index=False)
             conn_psql.dispose() 
 
+            st.success('Datos modificados correctamente')   
+
+            st.cache_data.clear()
+
             st.rerun()
 
     # # Despliega un botón lateral para seleccionar el tipo de información a mostrar       
