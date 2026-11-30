@@ -1735,41 +1735,54 @@ def referencias_nutrientes():
     puerto           = st.secrets["postgres"].port
     con_engine         = 'postgresql://' + usuario + ':' + contrasena + '@' + direccion_host + ':' + str(puerto) + '/' + base_datos
 
+    st.title('Consulta y modifica RMNs')
+
     # Función para cargar en caché los datos a utilizar
     @st.cache_data(ttl=600,show_spinner="Cargando información de la base de datos")
     def carga_datos_entrada_datos():
         conn             = init_connection()
-        df_test     = pandas.read_sql('SELECT * FROM test', conn)
+        df_rmns_alto     = pandas.read_sql('SELECT * FROM rmn_alto_nutrientes', conn)
+        df_rmns_bajo     = pandas.read_sql('SELECT * FROM rmn_bajo_nutrientes', conn)
         conn.close()   
         
-        return df_test
+        return df_rmns_alto,df_rmns_bajo
+
+    # Carga los datos de RMNs disponibles
+    df_rmns_alto,df_rmns_bajo = carga_datos_entrada_datos()
     
-    conn = psycopg2.connect(host = direccion_host,database=base_datos, user=usuario, password=contrasena, port=puerto)
-    cursor = conn.cursor()
-    instruccion_sql = "CREATE TABLE rmn_bajo_nutrientes_copia  AS TABLE rmn_bajo_nutrientes;"        
-    cursor.execute(instruccion_sql)
-    conn.commit()
+    # Despliega un botón lateral para seleccionar el tipo de información a mostrar       
+    acciones     = ['RMN Altos', 'RMN Bajos']
+    tipo_accion  = st.sidebar.radio("Seleccionar tipo de RMN ",acciones)    
+    
+    if tipo_accion == acciones[0]:    
+        tabla_rmn           = 'rmn_alto_nutrientes'
+        df_rmns_disponibles = df_rmns_alto
+    
+    if tipo_accion == acciones[1]: 
+        tabla_rmn           = 'rmn_bajo_nutrientes'
+        df_rmns_disponibles = df_rmns_bajo    
     
     
-    df_test = carga_datos_entrada_datos()
-    
-    listado_columnas = list(df_test)
-    
-    edited_df = st.data_editor(df_test, num_rows="dynamic")
-    
+    # Listado devariables que interesan
+    listado_columnas = list(df_rmns_disponibles)
+
+    # Muestra los datos como tabla editable
+    df_modificado = st.data_editor(df_rmns_disponibles, num_rows="dynamic")
+
     if st.button("Actualizar datos"):
-    
-        if edited_df.equals(df_test) is True:
-            st.text('sin cambio')
+
+        if df_modificado.equals(df_rmns_disponibles) is True:
+            st.text('No se ha modificado ningún valor')
 
         else:
-            
-            edited_df = edited_df[listado_columnas]
-            st.dataframe(edited_df)
-            
+        
+            # Recorta el df para mantener sólo las columnas que interesan
+            df_modificado = df_modificado[listado_columnas]
+
+        
             # Inserta el dataframe con los datos anteriores y nuevos en la base de datos 
             conn_psql          = create_engine(con_engine)
-            edited_df.to_sql('test', conn_psql,if_exists='delete_rows',index=False)
+            df_modificado.to_sql(tabla_rmn, conn_psql,if_exists='delete_rows',index=False)
             conn_psql.dispose() 
 
             st.rerun()
