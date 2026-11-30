@@ -1760,12 +1760,12 @@ def referencias_nutrientes():
             edited_df = edited_df[listado_columnas]
             st.dataframe(edited_df)
             
-            # # Inserta el dataframe con los datos anteriores y nuevos en la base de datos 
-            # conn_psql          = create_engine(con_engine)
-            # edited_df.to_sql('test', conn_psql,if_exists='replace')
-            # conn_psql.dispose() 
-            
-            # st.rerun()
+            # Inserta el dataframe con los datos anteriores y nuevos en la base de datos 
+            conn_psql          = create_engine(con_engine)
+            edited_df.to_sql('test', conn_psql,if_exists='‘delete_rows’')
+            conn_psql.dispose() 
+
+            st.rerun()
 
     # # Despliega un botón lateral para seleccionar el tipo de información a mostrar       
     # acciones     = ['RMN Altos', 'RMN Bajos']
