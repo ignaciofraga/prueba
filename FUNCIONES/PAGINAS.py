@@ -1786,7 +1786,12 @@ def referencias_nutrientes():
             df_modificado.to_sql(tabla_rmn, conn_psql,if_exists='delete_rows',index=False)
             conn_psql.dispose() 
 
-            st.success('Datos modificados correctamente')   
+            #st.success('Datos modificados correctamente')   
+            
+            container = st.empty()
+            container.success('Datos modificados correctamente')  # Create a success alert
+            time.sleep(2)  # Wait 2 seconds
+            container.empty()  # Clear the success alert
 
             st.cache_data.clear()
 
