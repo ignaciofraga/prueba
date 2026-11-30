@@ -1734,85 +1734,99 @@ def referencias_nutrientes():
     contrasena       = st.secrets["postgres"].password
     puerto           = st.secrets["postgres"].port
 
-    # Despliega un botón lateral para seleccionar el tipo de información a mostrar       
-    acciones     = ['RMN Altos', 'RMN Bajos']
-    tipo_accion  = st.sidebar.radio("Seleccionar tipo de RMN ",acciones)    
+
+    # Función para cargar en caché los datos a utilizar
+    @st.cache_data(ttl=600,show_spinner="Cargando información de la base de datos")
+    def carga_datos_entrada_datos():
+        conn             = init_connection()
+        df_test     = pandas.read_sql('SELECT * FROM test', conn)
+        conn.close()   
+        
+        return df_test
     
-    if tipo_accion == acciones[0]:
-        nombre_tabla     = 'rmn_alto_nutrientes'
-        texto_formulario = 'Nombre del RMN **ALTO**'
-        cabecera         = 'RMNs Altos'
+    df_test = carga_datos_entrada_datos()
+    
+    st.data_editor(df_test, num_rows="dynamic")
+
+    # # Despliega un botón lateral para seleccionar el tipo de información a mostrar       
+    # acciones     = ['RMN Altos', 'RMN Bajos']
+    # tipo_accion  = st.sidebar.radio("Seleccionar tipo de RMN ",acciones)    
+    
+    # if tipo_accion == acciones[0]:
+    #     nombre_tabla     = 'rmn_alto_nutrientes'
+    #     texto_formulario = 'Nombre del RMN **ALTO**'
+    #     cabecera         = 'RMNs Altos'
         
         
-    if tipo_accion == acciones[1]:
-        nombre_tabla     = 'rmn_bajo_nutrientes'
-        texto_formulario = 'Nombre del RMN **BAJO**'
-        cabecera         = 'RMNs Bajos'
+    # if tipo_accion == acciones[1]:
+    #     nombre_tabla     = 'rmn_bajo_nutrientes'
+    #     texto_formulario = 'Nombre del RMN **BAJO**'
+    #     cabecera         = 'RMNs Bajos'
 
       
-    st.subheader(cabecera)
+    # st.subheader(cabecera)
     
-    # Despliega un formulario para introducir los datos de las muestras que se están analizando
-    with st.form("Formulario seleccion"):
+    # # Despliega un formulario para introducir los datos de las muestras que se están analizando
+    # with st.form("Formulario seleccion"):
     
-        nombre_muestras = st.text_input(texto_formulario, value="")
+    #     nombre_muestras = st.text_input(texto_formulario, value="")
         
-        col1, col2, col3= st.columns(3,gap="small")
-        with col1:
-            salinidad                   = st.number_input('Salinidad (PSU):',value=float(35))
-            nitrogeno_inorganico_total  = st.number_input('Nitrógeno total (µmol/L):',value=float(15))
+    #     col1, col2, col3= st.columns(3,gap="small")
+    #     with col1:
+    #         salinidad                   = st.number_input('Salinidad (PSU):',value=float(35))
+    #         nitrogeno_inorganico_total  = st.number_input('Nitrógeno total (µmol/L):',value=float(15))
 
             
-        with col2:
-            nitrito   = st.number_input('Nitrito  (µmol/L):',value=float(0.5))
-            silicato  = st.number_input('Silicato (µmol/L):',value=float(8.5))
+    #     with col2:
+    #         nitrito   = st.number_input('Nitrito  (µmol/L):',value=float(0.5))
+    #         silicato  = st.number_input('Silicato (µmol/L):',value=float(8.5))
  
-        with col3:
-            fosfato   = st.number_input('Fosfato  (µmol/L):',value=float(1))   
+    #     with col3:
+    #         fosfato   = st.number_input('Fosfato  (µmol/L):',value=float(1))   
 
-        observaciones = st.text_input('**Observaciones**', value="")
+    #     observaciones = st.text_input('**Observaciones**', value="")
         
-        if len(observaciones) < 1:
-            observaciones = None
+    #     if len(observaciones) < 1:
+    #         observaciones = None
 
-        io_envio = st.form_submit_button('Actualizar la tabla de RMNs') 
+    #     io_envio = st.form_submit_button('Actualizar la tabla de RMNs') 
 
-        if io_envio: 
+    #     if io_envio: 
             
-            # Comprueba valores
-            if len(nombre_muestras) == 0 or salinidad is None or nitrogeno_inorganico_total is None or nitrito is None or silicato is None or fosfato is None:
-                texto_error = 'IMPORTANTE. Los campos de nombre, Nitrogeno inorganico total, nitrito, silicato y fosfato no pueden ser nulos' 
-                st.warning(texto_error, icon="⚠️")
+    #         # Comprueba valores
+    #         if len(nombre_muestras) == 0 or salinidad is None or nitrogeno_inorganico_total is None or nitrito is None or silicato is None or fosfato is None:
+    #             texto_error = 'IMPORTANTE. Los campos de nombre, Nitrogeno inorganico total, nitrito, silicato y fosfato no pueden ser nulos' 
+    #             st.warning(texto_error, icon="⚠️")
                 
-            else:
+    #         else:
             
-                with st.spinner('Añadiendo RMN a la base de datos'):
+    #             with st.spinner('Añadiendo RMN a la base de datos'):
                 
-                    instruccion_sql = 'INSERT INTO ' + nombre_tabla + ' (nombre_rmn,salinidad,nitrogeno_inorganico_total,nitrito,silicato,fosfato,observaciones) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (nombre_rmn) DO UPDATE SET (salinidad,nitrogeno_inorganico_total,nitrito,silicato,fosfato,observaciones) = ROW(EXCLUDED.salinidad,EXCLUDED.nitrogeno_inorganico_total,EXCLUDED.nitrito,EXCLUDED.silicato,EXCLUDED.fosfato,EXCLUDED.observaciones);'
+    #                 instruccion_sql = 'INSERT INTO ' + nombre_tabla + ' (nombre_rmn,salinidad,nitrogeno_inorganico_total,nitrito,silicato,fosfato,observaciones) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (nombre_rmn) DO UPDATE SET (salinidad,nitrogeno_inorganico_total,nitrito,silicato,fosfato,observaciones) = ROW(EXCLUDED.salinidad,EXCLUDED.nitrogeno_inorganico_total,EXCLUDED.nitrito,EXCLUDED.silicato,EXCLUDED.fosfato,EXCLUDED.observaciones);'
                         
-                    conn = psycopg2.connect(host = direccion_host,database=base_datos, user=usuario, password=contrasena, port=puerto)
-                    cursor = conn.cursor()
-                    cursor.execute(instruccion_sql,(nombre_muestras,salinidad,nitrogeno_inorganico_total,nitrito,silicato,fosfato,observaciones))
-                    conn.commit()                 
-                    cursor.close()
-                    conn.close()
+    #                 conn = psycopg2.connect(host = direccion_host,database=base_datos, user=usuario, password=contrasena, port=puerto)
+    #                 cursor = conn.cursor()
+    #                 cursor.execute(instruccion_sql,(nombre_muestras,salinidad,nitrogeno_inorganico_total,nitrito,silicato,fosfato,observaciones))
+    #                 conn.commit()                 
+    #                 cursor.close()
+    #                 conn.close()
     
-                    texto_exito = 'Referencia añadida o actualizada correctamente'
-                    st.success(texto_exito)            
+    #                 texto_exito = 'Referencia añadida o actualizada correctamente'
+    #                 st.success(texto_exito)            
         
-    # Recupera la tabla con los RMNs utilizados 
-    con_engine = 'postgresql://' + usuario + ':' + contrasena + '@' + direccion_host + ':' + str(puerto) + '/' + base_datos
-    conn_psql  = create_engine(con_engine)
-    tabla_rmns_altos = pandas.read_sql('SELECT * FROM rmn_alto_nutrientes', conn_psql)
-    tabla_rmns_bajos = pandas.read_sql('SELECT * FROM rmn_bajo_nutrientes', conn_psql)
-    conn_psql.dispose()                
+    # # Recupera la tabla con los RMNs utilizados 
+    # con_engine = 'postgresql://' + usuario + ':' + contrasena + '@' + direccion_host + ':' + str(puerto) + '/' + base_datos
+    # conn_psql  = create_engine(con_engine)
+    # tabla_rmns_altos = pandas.read_sql('SELECT * FROM rmn_alto_nutrientes', conn_psql)
+    # tabla_rmns_bajos = pandas.read_sql('SELECT * FROM rmn_bajo_nutrientes', conn_psql)
+    # conn_psql.dispose()                
 
-    st.markdown('RMNs incluidos en la base de datos')
+    # st.markdown('RMNs incluidos en la base de datos')
     
-    if tipo_accion == acciones[0]:
-        st.dataframe(tabla_rmns_altos)
-    if tipo_accion == acciones[1]:
-        st.dataframe(tabla_rmns_bajos)
+    # if tipo_accion == acciones[0]:
+    #     st.dataframe(tabla_rmns_altos)
+    # if tipo_accion == acciones[1]:
+    #     st.dataframe(tabla_rmns_bajos)
          
 
 
