@@ -1746,7 +1746,7 @@ def referencias_nutrientes():
     
     conn = psycopg2.connect(host = direccion_host,database=base_datos, user=usuario, password=contrasena, port=puerto)
     cursor = conn.cursor()
-    instruccion_sql = "CREATE TABLE rmn_alto_nutrientes_copia  AS TABLE rmn_alto_nutrientes;"        
+    instruccion_sql = "CREATE TABLE rmn_bajo_nutrientes_copia  AS TABLE rmn_bajo_nutrientes;"        
     cursor.execute(instruccion_sql)
     conn.commit()
     
