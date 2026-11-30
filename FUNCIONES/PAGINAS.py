@@ -1744,6 +1744,13 @@ def referencias_nutrientes():
         
         return df_test
     
+    conn = psycopg2.connect(host = direccion_host,database=base_datos, user=usuario, password=contrasena, port=puerto)
+    cursor = conn.cursor()
+    instruccion_sql = "CREATE TABLE rmn_alto_nutrientes_copia  AS TABLE rmn_alto_nutrientes;"        
+    cursor.execute(instruccion_sql)
+    conn.commit()
+    
+    
     df_test = carga_datos_entrada_datos()
     
     listado_columnas = list(df_test)
