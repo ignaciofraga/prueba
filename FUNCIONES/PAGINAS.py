@@ -1746,6 +1746,8 @@ def referencias_nutrientes():
     
     df_test = carga_datos_entrada_datos()
     
+    listado_columnas = list(df_test)
+    
     edited_df = st.data_editor(df_test, num_rows="dynamic")
     
     if st.button("Actualizar datos"):
@@ -1755,6 +1757,7 @@ def referencias_nutrientes():
 
         else:
             
+            edited_df = edited_df[listado_columnas]
             st.dataframe(edited_df)
             
             # # Inserta el dataframe con los datos anteriores y nuevos en la base de datos 
