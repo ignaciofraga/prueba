@@ -1757,11 +1757,12 @@ def referencias_nutrientes():
     if tipo_accion == acciones[0]:    
         tabla_rmn           = 'rmn_alto_nutrientes'
         df_rmns_disponibles = df_rmns_alto
-    
+
     if tipo_accion == acciones[1]: 
         tabla_rmn           = 'rmn_bajo_nutrientes'
         df_rmns_disponibles = df_rmns_bajo    
     
+    st.subheader(tipo_accion)
     
     # Listado devariables que interesan
     listado_columnas = list(df_rmns_disponibles)
