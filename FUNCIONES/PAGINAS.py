@@ -1733,7 +1733,7 @@ def referencias_nutrientes():
     usuario          = st.secrets["postgres"].user
     contrasena       = st.secrets["postgres"].password
     puerto           = st.secrets["postgres"].port
-
+    con_engine         = 'postgresql://' + usuario + ':' + contrasena + '@' + direccion_host + ':' + str(puerto) + '/' + base_datos
 
     # Función para cargar en caché los datos a utilizar
     @st.cache_data(ttl=600,show_spinner="Cargando información de la base de datos")
@@ -1746,7 +1746,19 @@ def referencias_nutrientes():
     
     df_test = carga_datos_entrada_datos()
     
-    st.data_editor(df_test, num_rows="dynamic")
+    edited_df = st.data_editor(df_test, num_rows="dynamic")
+    
+    if st.button("Actualizar datos"):
+    
+        if edited_df.equals(df_test) is True:
+            st.text('sin cambio')
+
+        else:
+            
+            # Inserta el dataframe con los datos anteriores y nuevos en la base de datos 
+            conn_psql          = create_engine(con_engine)
+            edited_df.to_sql('test', conn_psql,if_exists='replace')
+            conn_psql.dispose() 
 
     # # Despliega un botón lateral para seleccionar el tipo de información a mostrar       
     # acciones     = ['RMN Altos', 'RMN Bajos']
