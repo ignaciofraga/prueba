@@ -1735,6 +1735,8 @@ def referencias_nutrientes():
     puerto           = st.secrets["postgres"].port
     con_engine         = 'postgresql://' + usuario + ':' + contrasena + '@' + direccion_host + ':' + str(puerto) + '/' + base_datos
 
+    st.cache_data.clear()
+
     st.title('Consulta y modifica RMNs')
 
     # Función para cargar en caché los datos a utilizar
