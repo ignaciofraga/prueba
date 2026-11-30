@@ -1762,7 +1762,7 @@ def referencias_nutrientes():
             
             # Inserta el dataframe con los datos anteriores y nuevos en la base de datos 
             conn_psql          = create_engine(con_engine)
-            edited_df.to_sql('test', conn_psql,if_exists='delete_rows')
+            edited_df.to_sql('test', conn_psql,if_exists='delete_rows',index=False)
             conn_psql.dispose() 
 
             st.rerun()
